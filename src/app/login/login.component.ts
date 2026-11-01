@@ -49,7 +49,9 @@ export class LoginComponent {
         localStorage.setItem('companyName', res.companyName);
 
         this.loading = false;
-        this.router.navigate(['']);
+          this.router.navigateByUrl('/cash-bill').then(success => {
+    console.log('Navigation success:', success);
+  });
 
       },
 

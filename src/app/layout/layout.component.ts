@@ -207,9 +207,9 @@ ngOnInit() {
   this.selectedCompanyId =
     Number(localStorage.getItem('companyId'));
 
-  if (localStorage.getItem('token')) {
-    this.router.navigate(['/']);
-  }
+  // if (localStorage.getItem('token')) {
+  //   this.router.navigate(['/']);
+  // }
 
 }
 
