@@ -98,6 +98,7 @@ selectCustomer(customer: any) {
 selectedProducts: any[] = [];
 // ✅ Customer dropdown (single)
 customerSelectedIndex: number = -1;
+isCustomerFocused = false;
 
 showItemPopup = false;
 
@@ -182,6 +183,16 @@ productSelectedIndex: number[] = [];
     });
   }
 
+onCustomerFocus(): void {
+  this.isCustomerFocused = true;
+}
+
+onBillNoFocus(): void {
+  this.isCustomerFocused = false;
+  this.customers = [];
+  this.customerSelectedIndex = -1;
+}
+
   loadBrokers() {
     this.brokerService.getBroker().subscribe(res => {
       this.brokers = res;
@@ -195,6 +206,12 @@ productSelectedIndex: number[] = [];
   }
 
 searchCustomers(name: string, companyId: number): void {
+
+  // Do not search unless Customer input is focused
+  if (!this.isCustomerFocused) {
+    this.customers = [];
+    return;
+  }
 
   if (!name || name.trim().length < 2) {
     this.customers = [];
@@ -213,13 +230,23 @@ searchCustomers(name: string, companyId: number): void {
   }
 
   this.customerService.searchCustomers(searchName).subscribe({
+
     next: (res) => {
-      this.customers = res;
+
+      // Prevent old API responses from reopening dropdown
+      if (!this.isCustomerFocused) {
+        this.customers = [];
+        return;
+      }
+
+      this.customers = res || [];
     },
+
     error: (err) => {
       console.error('Customer search failed:', err);
       this.customers = [];
     }
+
   });
 }
 
@@ -360,7 +387,10 @@ onProductKeyDown(event: KeyboardEvent, rowIndex: number) {
   }
 }
 
-loadBillByBillNo() {
+loadBillByBillNo(): void {
+  
+  this.customers = [];
+  this.customerSelectedIndex = -1;
 
   const billNo = this.cashBillForm.get('billNo')?.value;
 
@@ -686,8 +716,9 @@ addRow(): void {
   this.productSelectedIndex.splice(index, 1);
 }
 
-onCustomerBlur() {
+onCustomerBlur(): void {
   setTimeout(() => {
+    this.isCustomerFocused = false;
     this.customers = [];
     this.customerSelectedIndex = -1;
   }, 200);
