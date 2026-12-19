@@ -48,27 +48,30 @@ onKeyDown(event: KeyboardEvent) {
   }
 }
 
-  @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
+@HostListener('document:keydown', ['$event'])
+handleKeyboardEvent(event: KeyboardEvent): void {
 
-    if (event.key.toLowerCase() === 'p') {
-
-      const target = event.target as HTMLElement;
-
-      // Don't print when typing inside input/textarea/select
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT'
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-
-      this.printBill();
-    }
+  // Trigger print when P is pressed
+  if (event.key.toLowerCase() !== 'p') {
+    return;
   }
+
+  const target = event.target as HTMLElement;
+
+  // Ignore P when typing in form fields
+  if (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    target.isContentEditable
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  this.printBill();
+}
 selectCustomer(customer: any) {
 
   this.cashBillForm.get('name')?.setValue(customer.name, { emitEvent: false });
